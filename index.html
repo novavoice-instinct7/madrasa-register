@@ -145,7 +145,7 @@ input:focus,select:focus,textarea:focus{outline:3px solid #9dc4ab;outline-offset
 /* tabs */
 #tabs{
   position:fixed;left:0;right:0;bottom:0;z-index:30;
-  display:grid;grid-template-columns:repeat(5,1fr);
+  display:grid;grid-template-columns:repeat(6,1fr);
   background:var(--green);border-top:3px solid #083d29;
   padding-bottom:env(safe-area-inset-bottom);
 }
@@ -154,7 +154,7 @@ input:focus,select:focus,textarea:focus{outline:3px solid #9dc4ab;outline-offset
   align-items:center;gap:0;padding:8px 2px 6px;min-height:70px;cursor:pointer;
 }
 .tab svg{width:26px;height:26px;fill:currentColor}
-.tab span{font-size:15px;line-height:1.5}
+.tab span{font-size:13.5px;line-height:1.5}
 .tab.on{color:#fff;background:#0a4530}
 .tab.on span{color:#ffe9a8}
 
@@ -236,16 +236,25 @@ input:focus,select:focus,textarea:focus{outline:3px solid #9dc4ab;outline-offset
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zm2 3v2h5V9zm12 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg>
     <span>فیس</span>
   </button>
+  <button data-act="go" data-screen="quran" class="tab" data-tab="quran">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-4.9 12l-1.4 6 5-2.2A7 7 0 1 0 12 2zm0 2a5 5 0 1 1-2.6 9.3l-.6-.3-2.2 1 .6-2.6-.4-.6A5 5 0 0 1 12 4zm-1 2.5v5l4 2 .8-1.4-3.3-1.7V6.5z"/></svg>
+    <span>قرآن</span>
+  </button>
   <button data-act="go" data-screen="settings" class="tab" data-tab="settings">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm9.4 4c0 .5 0 1-.1 1.5l2 1.6-2 3.4-2.4-1a8 8 0 0 1-2.6 1.5L15.8 22h-3.6l-.5-2.5a8 8 0 0 1-2.6-1.5l-2.4 1-2-3.4 2-1.6a9 9 0 0 1 0-3l-2-1.6 2-3.4 2.4 1A8 8 0 0 1 11.7 4L12.2 1.5h3.6l.5 2.5a8 8 0 0 1 2.6 1.5l2.4-1 2 3.4-2 1.6c.1.5.1 1 .1 1.5z"/></svg>
     <span>ترتیبات</span>
   </button>
 </nav>
+<audio id="qp" preload="none"></audio>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="modal" class="modal" hidden>
   <div class="modal-box" id="modalBox"></div>
 </div>
 <script>
+/* quran-data.js */
+const QURAN={"surahs":[{"n":1,"ar":"سُورَةُ الْفَاتِحَةِ","ayahs":7},{"n":2,"ar":"سُورَةُ البَقَرَةِ","ayahs":286},{"n":3,"ar":"سُورَةُ آلِ عِمۡرَانَ","ayahs":200},{"n":4,"ar":"سُورَةُ النِّسَاءِ","ayahs":176},{"n":5,"ar":"سُورَةُ المَائـِدَةِ","ayahs":120},{"n":6,"ar":"سُورَةُ الأَنۡعَامِ","ayahs":165},{"n":7,"ar":"سُورَةُ الأَعۡرَافِ","ayahs":206},{"n":8,"ar":"سُورَةُ الأَنفَالِ","ayahs":75},{"n":9,"ar":"سُورَةُ التَّوۡبَةِ","ayahs":129},{"n":10,"ar":"سُورَةُ يُونُسَ","ayahs":109},{"n":11,"ar":"سُورَةُ هُودٍ","ayahs":123},{"n":12,"ar":"سُورَةُ يُوسُفَ","ayahs":111},{"n":13,"ar":"سُورَةُ الرَّعۡدِ","ayahs":43},{"n":14,"ar":"سُورَةُ إِبۡرَاهِيمَ","ayahs":52},{"n":15,"ar":"سُورَةُ الحِجۡرِ","ayahs":99},{"n":16,"ar":"سُورَةُ النَّحۡلِ","ayahs":128},{"n":17,"ar":"سُورَةُ الإِسۡرَاءِ","ayahs":111},{"n":18,"ar":"سُورَةُ الكَهۡفِ","ayahs":110},{"n":19,"ar":"سُورَةُ مَرۡيَمَ","ayahs":98},{"n":20,"ar":"سُورَةُ طه","ayahs":135},{"n":21,"ar":"سُورَةُ الأَنبِيَاءِ","ayahs":112},{"n":22,"ar":"سُورَةُ الحَجِّ","ayahs":78},{"n":23,"ar":"سُورَةُ المُؤۡمِنُونَ","ayahs":118},{"n":24,"ar":"سُورَةُ النُّورِ","ayahs":64},{"n":25,"ar":"سُورَةُ الفُرۡقَانِ","ayahs":77},{"n":26,"ar":"سُورَةُ الشُّعَرَاءِ","ayahs":227},{"n":27,"ar":"سُورَةُ النَّمۡلِ","ayahs":93},{"n":28,"ar":"سُورَةُ القَصَصِ","ayahs":88},{"n":29,"ar":"سُورَةُ العَنكَبُوتِ","ayahs":69},{"n":30,"ar":"سُورَةُ الرُّومِ","ayahs":60},{"n":31,"ar":"سُورَةُ لُقۡمَانَ","ayahs":34},{"n":32,"ar":"سُورَةُ السَّجۡدَةِ","ayahs":30},{"n":33,"ar":"سُورَةُ الأَحۡزَابِ","ayahs":73},{"n":34,"ar":"سُورَةُ سَبَإٍ","ayahs":54},{"n":35,"ar":"سُورَةُ فَاطِرٍ","ayahs":45},{"n":36,"ar":"سُورَةُ يسٓ","ayahs":83},{"n":37,"ar":"سُورَةُ الصَّافَّاتِ","ayahs":182},{"n":38,"ar":"سُورَةُ صٓ","ayahs":88},{"n":39,"ar":"سُورَةُ الزُّمَرِ","ayahs":75},{"n":40,"ar":"سُورَةُ غَافِرٍ","ayahs":85},{"n":41,"ar":"سُورَةُ فُصِّلَتۡ","ayahs":54},{"n":42,"ar":"سُورَةُ الشُّورَىٰ","ayahs":53},{"n":43,"ar":"سُورَةُ الزُّخۡرُفِ","ayahs":89},{"n":44,"ar":"سُورَةُ الدُّخَانِ","ayahs":59},{"n":45,"ar":"سُورَةُ الجَاثِيَةِ","ayahs":37},{"n":46,"ar":"سُورَةُ الأَحۡقَافِ","ayahs":35},{"n":47,"ar":"سُورَةُ مُحَمَّدٍ","ayahs":38},{"n":48,"ar":"سُورَةُ الفَتۡحِ","ayahs":29},{"n":49,"ar":"سُورَةُ الحُجُرَاتِ","ayahs":18},{"n":50,"ar":"سُورَةُ قٓ","ayahs":45},{"n":51,"ar":"سُورَةُ الذَّارِيَاتِ","ayahs":60},{"n":52,"ar":"سُورَةُ الطُّورِ","ayahs":49},{"n":53,"ar":"سُورَةُ النَّجۡمِ","ayahs":62},{"n":54,"ar":"سُورَةُ القَمَرِ","ayahs":55},{"n":55,"ar":"سُورَةُ الرَّحۡمَٰن","ayahs":78},{"n":56,"ar":"سُورَةُ الوَاقِعَةِ","ayahs":96},{"n":57,"ar":"سُورَةُ الحَدِيدِ","ayahs":29},{"n":58,"ar":"سُورَةُ المُجَادلَةِ","ayahs":22},{"n":59,"ar":"سُورَةُ الحَشۡرِ","ayahs":24},{"n":60,"ar":"سُورَةُ المُمۡتَحنَةِ","ayahs":13},{"n":61,"ar":"سُورَةُ الصَّفِّ","ayahs":14},{"n":62,"ar":"سُورَةُ الجُمُعَةِ","ayahs":11},{"n":63,"ar":"سُورَةُ المُنَافِقُونَ","ayahs":11},{"n":64,"ar":"سُورَةُ التَّغَابُنِ","ayahs":18},{"n":65,"ar":"سُورَةُ الطَّلَاقِ","ayahs":12},{"n":66,"ar":"سُورَةُ التَّحۡرِيمِ","ayahs":12},{"n":67,"ar":"سُورَةُ المُلۡكِ","ayahs":30},{"n":68,"ar":"سُورَةُ القَلَمِ","ayahs":52},{"n":69,"ar":"سُورَةُ الحَاقَّةِ","ayahs":52},{"n":70,"ar":"سُورَةُ المَعَارِجِ","ayahs":44},{"n":71,"ar":"سُورَةُ نُوحٍ","ayahs":28},{"n":72,"ar":"سُورَةُ الجِنِّ","ayahs":28},{"n":73,"ar":"سُورَةُ المُزَّمِّلِ","ayahs":20},{"n":74,"ar":"سُورَةُ المُدَّثِّرِ","ayahs":56},{"n":75,"ar":"سُورَةُ القِيَامَةِ","ayahs":40},{"n":76,"ar":"سُورَةُ الإِنسَانِ","ayahs":31},{"n":77,"ar":"سُورَةُ المُرۡسَلَاتِ","ayahs":50},{"n":78,"ar":"سُورَةُ النَّبَإِ","ayahs":40},{"n":79,"ar":"سُورَةُ النَّازِعَاتِ","ayahs":46},{"n":80,"ar":"سُورَةُ عَبَسَ","ayahs":42},{"n":81,"ar":"سُورَةُ التَّكۡوِيرِ","ayahs":29},{"n":82,"ar":"سُورَةُ الانفِطَارِ","ayahs":19},{"n":83,"ar":"سُورَةُ المُطَفِّفِينَ","ayahs":36},{"n":84,"ar":"سُورَةُ الانشِقَاقِ","ayahs":25},{"n":85,"ar":"سُورَةُ البُرُوجِ","ayahs":22},{"n":86,"ar":"سُورَةُ الطَّارِقِ","ayahs":17},{"n":87,"ar":"سُورَةُ الأَعۡلَىٰ","ayahs":19},{"n":88,"ar":"سُورَةُ الغَاشِيَةِ","ayahs":26},{"n":89,"ar":"سُورَةُ الفَجۡرِ","ayahs":30},{"n":90,"ar":"سُورَةُ البَلَدِ","ayahs":20},{"n":91,"ar":"سُورَةُ الشَّمۡسِ","ayahs":15},{"n":92,"ar":"سُورَةُ اللَّيۡلِ","ayahs":21},{"n":93,"ar":"سُورَةُ الضُّحَىٰ","ayahs":11},{"n":94,"ar":"سُورَةُ الشَّرۡحِ","ayahs":8},{"n":95,"ar":"سُورَةُ التِّينِ","ayahs":8},{"n":96,"ar":"سُورَةُ العَلَقِ","ayahs":19},{"n":97,"ar":"سُورَةُ القَدۡرِ","ayahs":5},{"n":98,"ar":"سُورَةُ البَيِّنَةِ","ayahs":8},{"n":99,"ar":"سُورَةُ الزَّلۡزَلَةِ","ayahs":8},{"n":100,"ar":"سُورَةُ العَادِيَاتِ","ayahs":11},{"n":101,"ar":"سُورَةُ القَارِعَةِ","ayahs":11},{"n":102,"ar":"سُورَةُ التَّكَاثُرِ","ayahs":8},{"n":103,"ar":"سُورَةُ العَصۡرِ","ayahs":3},{"n":104,"ar":"سُورَةُ الهُمَزَةِ","ayahs":9},{"n":105,"ar":"سُورَةُ الفِيلِ","ayahs":5},{"n":106,"ar":"سُورَةُ قُرَيۡشٍ","ayahs":4},{"n":107,"ar":"سُورَةُ المَاعُونِ","ayahs":7},{"n":108,"ar":"سُورَةُ الكَوۡثَرِ","ayahs":3},{"n":109,"ar":"سُورَةُ الكَافِرُونَ","ayahs":6},{"n":110,"ar":"سُورَةُ النَّصۡرِ","ayahs":3},{"n":111,"ar":"سُورَةُ المَسَدِ","ayahs":5},{"n":112,"ar":"سُورَةُ الإِخۡلَاصِ","ayahs":4},{"n":113,"ar":"سُورَةُ الفَلَقِ","ayahs":5},{"n":114,"ar":"سُورَةُ النَّاسِ","ayahs":6}],"juz":[{"n":1,"s":1,"a":1,"es":2,"ea":141,"cnt":148},{"n":2,"s":2,"a":142,"es":2,"ea":252,"cnt":111},{"n":3,"s":2,"a":253,"es":3,"ea":92,"cnt":126},{"n":4,"s":3,"a":93,"es":4,"ea":23,"cnt":131},{"n":5,"s":4,"a":24,"es":4,"ea":147,"cnt":124},{"n":6,"s":4,"a":148,"es":5,"ea":81,"cnt":110},{"n":7,"s":5,"a":82,"es":6,"ea":110,"cnt":149},{"n":8,"s":6,"a":111,"es":7,"ea":87,"cnt":142},{"n":9,"s":7,"a":88,"es":8,"ea":40,"cnt":159},{"n":10,"s":8,"a":41,"es":9,"ea":92,"cnt":127},{"n":11,"s":9,"a":93,"es":11,"ea":5,"cnt":151},{"n":12,"s":11,"a":6,"es":12,"ea":52,"cnt":170},{"n":13,"s":12,"a":53,"es":14,"ea":52,"cnt":154},{"n":14,"s":15,"a":1,"es":16,"ea":128,"cnt":227},{"n":15,"s":17,"a":1,"es":18,"ea":74,"cnt":185},{"n":16,"s":18,"a":75,"es":20,"ea":135,"cnt":269},{"n":17,"s":21,"a":1,"es":22,"ea":78,"cnt":190},{"n":18,"s":23,"a":1,"es":25,"ea":20,"cnt":202},{"n":19,"s":25,"a":21,"es":27,"ea":55,"cnt":339},{"n":20,"s":27,"a":56,"es":29,"ea":45,"cnt":171},{"n":21,"s":29,"a":46,"es":33,"ea":30,"cnt":178},{"n":22,"s":33,"a":31,"es":36,"ea":27,"cnt":169},{"n":23,"s":36,"a":28,"es":39,"ea":31,"cnt":357},{"n":24,"s":39,"a":32,"es":41,"ea":46,"cnt":175},{"n":25,"s":41,"a":47,"es":45,"ea":37,"cnt":246},{"n":26,"s":46,"a":1,"es":51,"ea":30,"cnt":195},{"n":27,"s":51,"a":31,"es":57,"ea":29,"cnt":399},{"n":28,"s":58,"a":1,"es":66,"ea":12,"cnt":137},{"n":29,"s":67,"a":1,"es":77,"ea":50,"cnt":431},{"n":30,"s":78,"a":1,"es":114,"ea":6,"cnt":564}],"yt":[{"n":1,"id":"JFjqWUQTkqQ","k":"shorts","dur":"0:49","t":"سورة الفاتحة بصوت محمد طه الجنيد - Surah Al-Fatiha"},{"n":2,"id":"MY-CsLfFR6k","k":"full","dur":"2:28:44","t":"سورة البقره بصوت الطفل محمد طه الجنيد | Surah Al-Baqarah rec"},{"n":3,"id":"mFZTmXtqLSk","k":"unverified","dur":"24:51","t":"الليلة 3 رمضان 2022 | سورة آل عمران 1 - 61 | القارئ محمد طه "},{"n":4,"id":"fbtBDhH_ucA","k":"unverified","dur":"6:31","t":"الليلة 5 رمضان 2022 | سورة النساء 12-19 | القارئ محمد طه الج"},{"n":6,"id":"Nz-WSZ5GcCo","k":"unverified","dur":"14:39","t":"الليلة 6 رمضان 2022 | سورة الأنعام 1-35 | القارئ محمد طه الج"},{"n":11,"id":"x0LDnxtLmho","k":"unverified","dur":"20:09","t":"الليلة 9 رمضان 2022 | سورة هود 1 - 48 | القارئ محمد طه الجني"},{"n":12,"id":"PcS3n9PJJyg","k":"unverified","dur":"19:34","t":"تلاوة خاشعة لسورة يوسف بصوت الطفل محمد طه الجنيد |  Surah Yu"},{"n":13,"id":"Lr3dfz3XHps","k":"unverified","dur":"3:37","t":"الليلة 12 رمضان 2022 | سورة الرعد 35-43 | القارئ محمد طه الج"},{"n":14,"id":"rjnfoi-L1aA","k":"unverified","dur":"9:06","t":"الليلة 12 رمضان 2022 | سورة ابراهيم 1 - 21 | القارئ محمد طه "},{"n":17,"id":"GQI_X16Lw7k","k":"unverified","dur":"10:06","t":"الليلة 14 رمضان 2022 | سورة الإسراء 47 - 75 | القارئ محمد طه"},{"n":18,"id":"ZRvIAfStxTw","k":"full","dur":"43:21","t":"NEW Surah Al Kahf 2022 Muhammad Taha Al Junaid سورة الكهف كا"},{"n":21,"id":"ku5frYjAf_o","k":"unverified","dur":"1:57","t":"ما تيسر من سورة الأنبياء || القارئ محمد طه الجنيد"},{"n":23,"id":"Zlu2wHqrhDM","k":"unverified","dur":"7:43","t":"ما يتيسر من سورة المؤمنون"},{"n":25,"id":"iW8i3FSK6ko","k":"unverified","dur":"3:40","t":"ما تيسر من سورة الفرقان || القارئ محمد طه الجنيد || Surah al"},{"n":29,"id":"CczpxOOp_Xw","k":"unverified","dur":"7:42","t":"سورة العنكبوت بصوت القارئ محمد طه الجنيد || Surah al Ankaboo"},{"n":32,"id":"_os9mhcZ_hY","k":"unverified","dur":"9:58","t":"سورة السجدة - surat alsajda محمد طه الجنيد - mohammed taha a"},{"n":33,"id":"ODUqnmuBjRI","k":"unverified","dur":"1:40","t":"خواتيم سورة الأحزاب القارئ محمد طه الجنيد || End of Surah Al"},{"n":36,"id":"knfz6bsHrU4","k":"unverified","dur":"21:38","t":"FULL Surah Yasin Qari Muhammad Taha Al Junaid || سورة يس كام"},{"n":38,"id":"usrxpZTt1Hw","k":"unverified","dur":"9:01","t":"سورة ص بصوت القارئ محمد طه الجنيد || Surah Saad Qari Muhamma"},{"n":39,"id":"7nCg7MLDL-I","k":"partial","dur":"9:44","t":"سورة الزمر بصوت القارئ محمد طه الجنيد || Surah az Zumar Qari"},{"n":41,"id":"l-tLa0F1ISI","k":"unverified","dur":"12:05","t":"سورة فصلت بصوت القارئ محمد طه الجنيد || Surah Fussilat Qari "},{"n":43,"id":"RxrlVr4K_0s","k":"unverified","dur":"8:05","t":"سورة الزخرف بصوت القارئ محمد طه الجنيد || Surah al Zukhruf Q"},{"n":48,"id":"azspWX_GneE","k":"partial","dur":"10:39","t":"سورة الفتح بصوت القارئ محمد طه الجنيد || Surah al Fath Qari "},{"n":50,"id":"DXeFU25Fk-0","k":"likely_full","dur":"10:37","t":"الليلة 28 رمضان 2022 | سورة ق كاملة | القارئ محمد طه الجنيد"},{"n":52,"id":"G72g3uwyYac","k":"full","dur":"10:41","t":"سورة( الطور ) القارئ محمد طه الجنيد                         "},{"n":55,"id":"htWOlbsveZE","k":"partial","dur":"11:40","t":"Surah Rahman - Masjid Humera - London - Ramadhan 2026 - Muha"},{"n":56,"id":"8E-XPUzg7Jk","k":"likely_full","dur":"11:04","t":"Surah alwaqi’ah - Masjid Humera - London - Ramadhan 2026 - M"},{"n":57,"id":"0foz2p6zb1k","k":"partial","dur":"1:42","t":"تلاوة من سورة الحديد القارئ محمد طه الجنيد || Surah Al Hadid"},{"n":67,"id":"po_62kIInY8","k":"full","dur":"9:42","t":"سورة الملك كاملة القارئ محمد طه الجنيد || FULL Surah Al Mulk"},{"n":68,"id":"NUZ4nktPnBE","k":"partial","dur":"6:23","t":"ما تيسر من سورة القلم"},{"n":69,"id":"DiezCoOE4AA","k":"full","dur":"7:49","t":"الليلة 21 رمضان 2022 | سورة الحاقة كاملة | القارئ محمد طه ال"},{"n":70,"id":"A32Lhqc6MrU","k":"unverified","dur":"7:19","t":"سورة المعارج كاملة بصوت القارئ محمد طه الجنيد || FULL Surah "},{"n":72,"id":"5AYaJt9rNKM","k":"partial","dur":"4:11","t":"سورة الجن بصوت القارئ محمد طه الجنيد || Surah al Jinn Qari M"},{"n":75,"id":"Uduvf6qbTyQ","k":"full","dur":"4:14","t":"سورة القيامة كاملة بصوت القارئ محمد طه الجنيد || Surah al Qi"},{"n":76,"id":"OsjlI2AuJRQ","k":"full","dur":"7:51","t":".. محمد طه الجنيد ( سورة الانسان كامله ) 2025 mohamed taha a"},{"n":77,"id":"ULeuZiI3tFE","k":"full","dur":"6:24","t":"سورة المرسلات للقارئ محمد طه الجنيد"},{"n":78,"id":"E9ke5NQkQr0","k":"shorts","dur":"1:02","t":"سورة النبأ - Surah al-Nabaa"},{"n":79,"id":"4Mzc_KmOFiM","k":"full","dur":"5:19","t":"سورة النازعات للقارئ محمد طه الجنيد"},{"n":80,"id":"plj3Cq6TGIA","k":"full","dur":"4:01","t":"سورة عبس للقارئ محمد طه الجنيد"},{"n":86,"id":"LGNuZUBhUj8","k":"full","dur":"1:48","t":"سورة الطارق للقارئ محمد طه الجنيد"},{"n":87,"id":"xoUhiIsrIz8","k":"full","dur":"1:55","t":"سورة الأعلى للقارئ محمد طه الجنيد"},{"n":88,"id":"bCB3J3Kps-8","k":"full","dur":"2:29","t":"سورة الغاشية للقارئ محمد طه الجنيد"},{"n":89,"id":"bxiMyWanyhA","k":"full","dur":"4:15","t":"سورة الفجر كاملة بصوت القارئ محمد طه الجنيد || Full Surah al"},{"n":91,"id":"OzYpCiP9qPw","k":"likely_full","dur":"1:29","t":"سورة الشمس للقارئ محمد طه الجنيد"},{"n":92,"id":"MgeoeYUcRNc","k":"partial","dur":"1:38","t":"سورة الليل للقارئ محمد طه الجنيد"},{"n":93,"id":"24Tl86t6tIA","k":"full","dur":"1:14","t":"سورة الضحى للقارئ محمد طه الجنيد"},{"n":94,"id":"Sn0kz_XVd6A","k":"shorts","dur":"0:43","t":"سورة الشرح - Surah ash-Sharh"},{"n":95,"id":"M5ZoJhWb9Wc","k":"shorts","dur":"0:58","t":"سورة التين - Surah at-Tin"},{"n":96,"id":"sJ3wMByBycU","k":"likely_full","dur":"1:38","t":"سورة العلق للقارئ محمد طه الجنيد"},{"n":97,"id":"JxGhoPBtx4s","k":"shorts","dur":"0:48","t":"سورة القدر - Surah al-Qadr"},{"n":98,"id":"KRE5lNcGfc4","k":"partial","dur":"1:38","t":"سورة البينة للقارئ محمد طه الجنيد"},{"n":99,"id":"BGK5q67WdfY","k":"likely_full","dur":"0:54","t":"سورة الزلزلة القارئ محمد طه الجنيد ||Surah az Zalzalah Qari "},{"n":100,"id":"t5S6Ude_nZA","k":"full","dur":"1:16","t":"سورة العاديات للقارئ محمد طه الجنيد"},{"n":101,"id":"u4cQ65KJKIQ","k":"full","dur":"1:09","t":"سورة القارعة للقارئ محمد طه الجنيد"},{"n":102,"id":"i5YPPLOLDLs","k":"full","dur":"1:04","t":"سورة التكاثر للقارئ محمد طه الجنيد"},{"n":103,"id":"aKsE-_DZNRo","k":"shorts","dur":"0:28","t":"سورة العصر - Surah al-Asr"},{"n":104,"id":"-KMZ6OUCmkQ","k":"full","dur":"1:15","t":"سورة الهمزة للقارئ محمد طه الجنيد"}]};
+
+/* app.js */
 'use strict';
 /* مدرسہ رجسٹر — حاضری، سبق اور فیس کا آف لائن رجسٹر */
 const KEY = 'madrasa_register_v1';
@@ -364,12 +373,13 @@ function render() {
   const el = document.getElementById("today");
   el.textContent = urDate(todayStr());
   document.getElementById("brand").textContent = db.settings.name || "مدرسہ رجسٹر";
-  document.querySelectorAll(".tab").forEach(b => b.classList.toggle("on", b.dataset.tab === ui.screen || (ui.screen === "statement" && b.dataset.tab === "fees") || (ui.screen === "report" && b.dataset.tab === "attendance")));
+  document.querySelectorAll(".tab").forEach(b => b.classList.toggle("on", b.dataset.tab === ui.screen || (ui.screen === "statement" && b.dataset.tab === "fees") || (ui.screen === "report" && b.dataset.tab === "attendance") || (ui.screen === "quran" && b.dataset.tab === "quran")));
   if (ui.screen === "home") v.innerHTML = viewHome();
   else if (ui.screen === "attendance") v.innerHTML = viewAttendance();
   else if (ui.screen === "sabaq") v.innerHTML = viewSabaq();
   else if (ui.screen === "fees") v.innerHTML = viewFees();
   else if (ui.screen === "report") v.innerHTML = viewReport();
+  else if (ui.screen === "quran") v.innerHTML = viewQuran();
   else if (ui.screen === "statement") v.innerHTML = viewStatement();
   else v.innerHTML = viewSettings();
   window.scrollTo(0, 0);
@@ -1172,6 +1182,825 @@ if (!db) { db = seed(); save(); }
 if (!db.settings) db.settings = { name: "مدرسہ", m: 300, y: 1200 };
 render();
 
+
+/* app2.js */
+'use strict';
+/* ہفتہ وار فیس + ماہانہ رپورٹ (app.js کے پرانے ماہانہ ماڈل کی جگہ) */
+
+/* ---------- ہفتے کا حساب ---------- */
+function isoDate(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+function saturdayOf(s) {
+  const d = parseDate(s || todayStr());
+  const off = (d.getDay() - 6 + 7) % 7;   // ہفتہ = 6
+  d.setDate(d.getDate() - off);
+  return isoDate(d);
+}
+function addDays(s, n) { const d = parseDate(s); d.setDate(d.getDate() + n); return isoDate(d); }
+function weekRange(key) { return { start: key, end: addDays(key, 6) }; }
+function weekFee(s) { return +((s && s.w) || db.settings.w || 30); }
+function weekPaid(sid, key) {
+  return db.fees.filter(f => f.sid === sid && f.period === key && (f.kind || "weekly") === "weekly")
+    .reduce((a, f) => a + (+f.amount || 0), 0);
+}
+function weekStatus(sid, key) {
+  const s = byId(sid); if (!s) return { paid: 0, due: 0, state: "none" };
+  const due = weekFee(s);
+  const paid = weekPaid(sid, key);
+  return { paid: paid, due: Math.max(due - paid, 0), state: paid >= due && due > 0 ? "paid" : (paid > 0 ? "part" : "unpaid") };
+}
+function weekCollected(key) {
+  return db.fees.filter(f => f.period === key && (f.kind || "weekly") === "weekly")
+    .reduce((a, f) => a + (+f.amount || 0), 0);
+}
+function weekExpected(key) {
+  return students().reduce((a, s) => a + weekFee(s), 0);
+}
+function saturdaysBetween(fromStr, toStr) {
+  const out = [];
+  let k = saturdayOf(fromStr);
+  if (k < fromStr) k = addDays(k, 7);
+  while (k <= toStr) { out.push(k); k = addDays(k, 7); }
+  return out;
+}
+function saturdaysInMonth(y, m) {
+  const first = y + "-" + pad(m) + "-01";
+  const last = y + "-" + pad(m) + "-" + pad(new Date(y, m, 0).getDate());
+  return saturdaysBetween(first, last);
+}
+function weeksThisYear(y) {
+  const now = new Date();
+  const to = (y === now.getFullYear()) ? todayStr() : y + "-12-31";
+  return saturdaysBetween(y + "-01-01", to);
+}
+function studentYearDues(sid, y) {
+  const s = byId(sid); if (!s) return { weeks: 0, expected: 0, paid: 0, due: 0 };
+  const weeks = weeksThisYear(y);
+  let paid = 0;
+  weeks.forEach(k => { paid += weekPaid(sid, k); });
+  const expected = weeks.length * weekFee(s);
+  return { weeks: weeks.length, expected: expected, paid: paid, due: Math.max(expected - paid, 0) };
+}
+function monthSummary(y, m) {
+  const weeks = saturdaysInMonth(y, m);
+  const expected = weeks.length * weekExpected();
+  let paid = 0;
+  weeks.forEach(k => { paid += weekCollected(k); });
+  return { weeks: weeks.length, expected: expected, paid: paid, due: Math.max(expected - paid, 0) };
+}
+function yearSummary(y) {
+  const weeks = weeksThisYear(y);
+  const expected = weeks.length * weekExpected();
+  let paid = 0;
+  weeks.forEach(k => { paid += weekCollected(k); });
+  return { weeks: weeks.length, expected: expected, paid: paid, due: Math.max(expected - paid, 0) };
+}
+
+/* ---------- فیس کی قطار ---------- */
+function feeRow(s, key) {
+  const st = weekStatus(s.id, key);
+  return '<div class="item ' + (st.state === "paid" ? "paid" : "unpaid") + '">' +
+    '<div class="grow"><div class="nm">' + s.roll + '. ' + esc(s.name) + '</div>' +
+    '<div class="meta">' + rupees(weekFee(s)) + (st.paid && st.state !== "paid" ? ' — ادا ' + rupees(st.paid) : '') + '</div></div>' +
+    '<button class="btn small ' + (st.state === "paid" ? "soft" : "") + '" data-act="wf-toggle" data-sid="' + s.id + '" data-key="' + key + '">' + (st.state === "paid" ? "ادا شدہ ✓" : "ادا کریں") + '</button>' +
+    '<button class="btn small ghost" data-act="wf-edit" data-sid="' + s.id + '" data-key="' + key + '" aria-label="ترمیم">✎</button>' +
+    '</div>';
+}
+
+/* ---------- گھر ---------- */
+function viewHome() {
+  const d = ui.date;
+  const st = attStats(d);
+  const key = saturdayOf(todayStr());
+  const range = weekRange(key);
+  const list = students();
+  const collected = weekCollected(key);
+  const expected = weekExpected(key);
+  const unpaid = list.filter(s => weekStatus(s.id, key).state !== "paid");
+
+  let chips = "";
+  for (const s of db.students) {
+    const empty = !s.name || !s.name.trim();
+    const ab = isAbsent(d, s.id);
+    chips += '<button class="chip' + (ab ? " absent" : "") + '" data-act="att-toggle" data-sid="' + s.id + '" data-date="' + d + '" aria-pressed="' + (ab ? "true" : "false") + '">' +
+      '<span class="roll">' + s.roll + '</span><span class="nm">' + (empty ? "—" : esc(s.name)) + '</span><span class="mk">' + (ab ? "غ" : "ح") + '</span></button>';
+  }
+
+  let feeRows = "";
+  for (const s of list) feeRows += feeRow(s, key);
+  if (!feeRows) feeRows = '<div class="empty-note">پہلے ترتیبات میں طلبہ شامل کریں۔</div>';
+
+  return '' +
+  '<div class="card">' +
+    '<div class="row between"><h2>' + urDate(d) + '</h2><span class="pill">' + (st.taken ? "حاضری لگی" : "حاضری باقی") + '</span></div>' +
+    (hijri() ? '<div class="sub" style="margin-bottom:4px">' + hijri() + '</div>' : '') +
+    '<p class="hint">سب طلبہ حاضر ہیں۔ کسی نام پر ٹیپ کریں تو وہ غیر حاضر ہو جائے گا، دوبارہ ٹیپ سے حاضر۔</p>' +
+    '<div class="grid">' + chips + '</div>' +
+    '<div class="stat">' +
+      '<div class="box"><div class="k">حاضر</div><div class="v" id="attPresent">' + st.present + '</div></div>' +
+      '<div class="box"><div class="k">غیر حاضر</div><div class="v" id="attAbsent">' + st.absent + '</div></div>' +
+      '<div class="box"><div class="k">کل طلبہ</div><div class="v">' + st.total + '</div></div>' +
+    '</div>' +
+    '<div class="inline" style="margin-top:10px">' +
+      '<button class="btn ghost" data-act="go" data-screen="attendance">مہینے کی حاضری</button>' +
+      '<button class="btn ghost" data-act="go-report">ماہانہ رپورٹ</button>' +
+    '</div>' +
+  '</div>' +
+  '<div class="card">' +
+    '<div class="row between"><h2>اس ہفتے کی فیس</h2><span class="pill ' + (unpaid.length ? "warn" : "ok") + '">' + (unpaid.length ? unpaid.length + " باقی" : "سب ادا") + '</span></div>' +
+    '<div class="sub" style="margin-bottom:6px">ہفتہ ' + shortDate(range.start) + ' — ' + shortDate(range.end) + '</div>' +
+    '<div class="stat">' +
+      '<div class="box"><div class="k">کل وصولی</div><div class="v rupee">' + rupees(collected) + '</div></div>' +
+      '<div class="box"><div class="k">کل فیس</div><div class="v rupee">' + rupees(expected) + '</div></div>' +
+      '<div class="box"><div class="k">باقی</div><div class="v rupee">' + rupees(Math.max(expected - collected, 0)) + '</div></div>' +
+    '</div>' +
+    '<div class="list" style="margin-top:10px">' + feeRows + '</div>' +
+    '<div style="margin-top:12px"><button class="btn wide" data-act="go" data-screen="fees">پوری فیس اور گوشوارہ</button></div>' +
+  '</div>';
+}
+
+/* ---------- فیس ---------- */
+function feeWeekKey() { return ui.feeWeek || saturdayOf(todayStr()); }
+function viewFees() {
+  const key = feeWeekKey();
+  const range = weekRange(key);
+  const list = students();
+  const collected = weekCollected(key);
+  const expected = weekExpected(key);
+  let rows = "";
+  for (const s of list) rows += feeRow(s, key);
+  if (!rows) rows = '<div class="empty-note">پہلے ترتیبات میں طلبہ شامل کریں۔</div>';
+  const isNow = key === saturdayOf(todayStr());
+
+  return '' +
+  '<div class="card">' +
+    '<div class="row between"><h2>ہفتے کی فیس</h2><span class="pill' + (isNow ? " ok" : "") + '">' + (isNow ? "یہ ہفتہ" : "پرانا ہفتہ") + '</span></div>' +
+    '<div class="sub" style="margin:4px 0 8px">جمعہ کی وصولی: ہفتہ ' + shortDate(range.start) + ' — ' + shortDate(range.end) + '</div>' +
+    '<div class="inline">' +
+      '<button class="btn small ghost" data-act="wf-prev">پچھلا ہفتہ</button>' +
+      '<button class="btn small ghost" data-act="wf-today">یہ ہفتہ</button>' +
+      '<button class="btn small ghost" data-act="wf-next">اگلا ہفتہ</button>' +
+    '</div>' +
+    '<div class="stat">' +
+      '<div class="box"><div class="k">کل وصولی</div><div class="v rupee">' + rupees(collected) + '</div></div>' +
+      '<div class="box"><div class="k">کل فیس</div><div class="v rupee">' + rupees(expected) + '</div></div>' +
+      '<div class="box"><div class="k">باقی</div><div class="v rupee">' + rupees(Math.max(expected - collected, 0)) + '</div></div>' +
+    '</div>' +
+    '<div class="list" style="margin-top:10px">' + rows + '</div>' +
+    '<div style="margin-top:12px"><button class="btn wide ghost" data-act="go-stmt">پورا گوشوارہ (سال بھر)</button></div>' +
+  '</div>';
+}
+
+/* ---------- گوشوارہ ---------- */
+function viewStatement() {
+  const now = new Date();
+  const y = ui.stmtYear || now.getFullYear();
+  const list = students();
+  const ys = yearSummary(y);
+  let rows = "", totDue = 0, totPaid = 0;
+  for (const s of list) {
+    const d = studentYearDues(s.id, y);
+    totDue += d.due; totPaid += d.paid;
+    rows += '<tr><td>' + s.roll + '. ' + esc(s.name) + '</td>' +
+      '<td class="num nw">' + rupees(weekFee(s)) + '</td>' +
+      '<td class="num nw">' + d.weeks + '</td>' +
+      '<td class="num nw">' + rupees(d.paid) + '</td>' +
+      '<td class="num nw">' + rupees(d.due) + '</td></tr>';
+  }
+  let mrows = "";
+  for (let m = 1; m <= 12; m++) {
+    const ms = monthSummary(y, m);
+    if (!ms.weeks) continue;
+    mrows += '<tr><td>' + MONTHS[m - 1] + '</td><td class="num nw">' + ms.weeks + '</td><td class="num nw">' + rupees(ms.paid) + '</td><td class="num nw">' + rupees(ms.due) + '</td></tr>';
+  }
+  return '' +
+  '<div class="card">' +
+    '<div class="sect-title"><h2>گوشوارہ <span dir="ltr">' + y + '</span></h2>' +
+      '<select data-act="stmt-year" style="max-width:130px">' + yearOptions(y) + '</select>' +
+    '</div>' +
+    '<div class="stat">' +
+      '<div class="box"><div class="k">سال کے ہفتے</div><div class="v">' + ys.weeks + '</div></div>' +
+      '<div class="box"><div class="k">وصولی</div><div class="v rupee">' + rupees(ys.paid) + '</div></div>' +
+      '<div class="box"><div class="k">باقی</div><div class="v rupee">' + rupees(ys.due) + '</div></div>' +
+    '</div>' +
+    '<div style="overflow-x:auto;margin-top:10px"><table class="stmt"><thead><tr><th>نام</th><th>ہفتہ وار</th><th>ہفتے</th><th>ادا</th><th>باقی</th></tr></thead><tbody>' + rows + '</tbody>' +
+    '<tfoot><tr class="total"><td>کل</td><td></td><td class="num">' + ys.weeks + '</td><td class="num">' + rupees(totPaid) + '</td><td class="num">' + rupees(totDue) + '</td></tr></tfoot></table></div>' +
+    '<p class="hint">"ہفتے" میں جنوری سے اس ہفتے تک کے ہفتے شامل ہیں۔ جمعہ ہر ہفتے کی فیس ہے۔</p>' +
+    '<div class="divider"></div>' +
+    '<h3>ماہ بہ ماہ</h3>' +
+    '<div style="overflow-x:auto;margin-top:6px"><table class="stmt"><thead><tr><th>مہینہ</th><th>ہفتے</th><th>وصولی</th><th>باقی</th></tr></thead><tbody>' + mrows + '</tbody></table></div>' +
+    '<div class="inline" style="margin-top:10px">' +
+      '<button class="btn ghost" data-act="back-fees">واپس</button>' +
+      '<button class="btn ghost" data-act="export-csv">CSV نکالیں</button>' +
+    '</div>' +
+  '</div>';
+}
+
+/* ---------- ترتیبات ---------- */
+function viewSettings() {
+  let rows = "";
+  for (const s of db.students) {
+    const empty = !s.name || !s.name.trim();
+    rows += '<div class="item" data-act="stu-edit" data-id="' + s.id + '" style="cursor:pointer">' +
+      '<span class="roll num" style="min-width:26px;color:#5b5145">' + s.roll + '</span>' +
+      '<div class="grow"><div class="nm"' + (empty ? ' style="color:#8a5a00"' : '') + '>' + (empty ? '— نام لکھیں' : esc(s.name)) + '</div>' +
+      '<div class="meta">ہفتہ وار ' + rupees(weekFee(s)) +
+        (s.phone ? ' — <span dir="ltr">' + esc(s.phone) + '</span>' : ' — <span style="color:#8a5a00">نمبر نہیں</span>') + '</div></div>' +
+      '<span class="tag">ترمیم</span></div>';
+  }
+  const nowD = new Date();
+  const hm = ui.histMonth || nowD.getMonth() + 1;
+  const hy = ui.histYear || nowD.getFullYear();
+  const ms = monthSummary(hy, hm);
+  const ys = yearSummary(hy);
+  const hk = ui.histWeek || saturdayOf(todayStr());
+  const hr = weekRange(hk);
+  const pays = db.fees.filter(f => f.period === hk).sort((a, b) => (a.date < b.date ? 1 : -1));
+  let payRows = "";
+  for (const p of pays) {
+    payRows += '<div class="item"><div class="grow"><div class="nm">' + esc(nameOf(p.sid)) + '</div><div class="meta">' + shortDate(p.date) + (p.note ? ' — ' + esc(p.note) : '') + '</div></div>' +
+      '<div class="num">' + rupees(p.amount) + '</div>' +
+      '<button class="btn small danger" data-act="pay-del" data-id="' + p.id + '">حذف</button></div>';
+  }
+  if (!payRows) payRows = '<div class="empty-note">اس ہفتے کوئی ادائیگی درج نہیں۔</div>';
+
+  return '' +
+  '<div class="card">' +
+    '<h2>مدرسے کا نام</h2>' +
+    '<input type="text" value="' + esc(db.settings.name || "") + '" data-act="set-name" placeholder="مدرسہ کا نام" style="margin-top:8px">' +
+  '</div>' +
+  '<div class="card">' +
+    '<div class="sect-title"><h2>طلبہ</h2><span class="pill">' + db.students.length + '</span></div>' +
+    '<p class="hint">کسی طالب علم پر ٹیپ کریں: نام، ہفتہ وار فیس اور والد کا نمبر۔ خالی نام والا خانہ (33) بعد میں بھریں۔</p>' +
+    '<div class="list">' + rows + '</div>' +
+    '<div style="margin-top:12px"><button class="btn wide ghost" data-act="stu-add">نیا طالب علم شامل کریں</button></div>' +
+    '<div class="divider"></div>' +
+    '<h3>سب کی ہفتہ وار فیس ایک جیسی کریں</h3>' +
+    '<div class="inline" style="margin-top:8px">' +
+      '<div><label class="fld">ہفتہ وار فیس</label><input type="number" id="bulkW" value="' + (+db.settings.w || 30) + '"></div>' +
+      '<div style="display:flex;align-items:flex-end"><button class="btn" data-act="bulk2-apply">لگائیں</button></div>' +
+    '</div>' +
+  '</div>' +
+  '<div class="card">' +
+    '<h2>پرانے ہفتے</h2>' +
+    '<div class="sub" style="margin:4px 0 8px">ہفتہ ' + shortDate(hr.start) + ' — ' + shortDate(hr.end) + '</div>' +
+    '<div class="inline">' +
+      '<button class="btn small ghost" data-act="wf-prev">پچھلا ہفتہ</button>' +
+      '<button class="btn small ghost" data-act="wf-today">یہ ہفتہ</button>' +
+      '<button class="btn small ghost" data-act="wf-next">اگلا ہفتہ</button>' +
+    '</div>' +
+    '<div class="stat" style="margin-top:10px">' +
+      '<div class="box"><div class="k">اس ہفتے کی وصولی</div><div class="v rupee">' + rupees(weekCollected(hk)) + '</div></div>' +
+      '<div class="box"><div class="k">ادائیگیاں</div><div class="v">' + pays.length + '</div></div>' +
+    '</div>' +
+    '<div class="list" style="margin-top:10px">' + payRows + '</div>' +
+  '</div>' +
+  '<div class="card">' +
+    '<h2>پرانے مہینے اور سال</h2>' +
+    '<div class="inline" style="margin-top:8px">' +
+      '<select data-act="hist-month">' + monthOptions(hm) + '</select>' +
+      '<select data-act="hist-year">' + yearOptions(hy) + '</select>' +
+    '</div>' +
+    '<div class="stat" style="margin-top:10px">' +
+      '<div class="box"><div class="k">اس مہینے کے ہفتے</div><div class="v">' + ms.weeks + '</div></div>' +
+      '<div class="box"><div class="k">وصولی</div><div class="v rupee">' + rupees(ms.paid) + '</div></div>' +
+      '<div class="box"><div class="k">باقی</div><div class="v rupee">' + rupees(ms.due) + '</div></div>' +
+    '</div>' +
+    '<div class="stat">' +
+      '<div class="box"><div class="k">سال کے ہفتے</div><div class="v">' + ys.weeks + '</div></div>' +
+      '<div class="box"><div class="k">سال کی وصولی</div><div class="v rupee">' + rupees(ys.paid) + '</div></div>' +
+      '<div class="box"><div class="k">سال کا باقی</div><div class="v rupee">' + rupees(ys.due) + '</div></div>' +
+    '</div>' +
+    '<div style="margin-top:10px"><button class="btn wide ghost" data-act="go-stmt">پورا گوشوارہ دیکھیں</button></div>' +
+  '</div>' +
+  '<div class="card">' +
+    '<h2>بیک اپ</h2>' +
+    '<p class="hint">سارا ریکارڈ آپ کے فون میں محفوظ ہے۔ وقتاً فوقتاً بیک اپ نکال کر رکھیں۔</p>' +
+    '<div class="inline">' +
+      '<button class="btn ghost" data-act="export-json">بیک اپ (JSON)</button>' +
+      '<button class="btn ghost" data-act="export-csv">CSV</button>' +
+      '<button class="btn ghost" data-act="import">بیک اپ بحال کریں</button>' +
+    '</div>' +
+    '<input type="file" accept=".json,application/json" id="importFile" data-act="import-file" hidden>' +
+  '</div>' +
+  '<div class="card tight"><div class="sub" style="text-align:center">مدرسہ رجسٹر — آف لائن بھی چلتا ہے</div></div>';
+}
+
+function stuModal(id) {
+  const s = byId(id); if (!s) return;
+  openModal('<h2>طالب علم ' + s.roll + '</h2>' +
+    '<label class="fld">نام</label><input type="text" id="edName" value="' + esc(s.name) + '" placeholder="طالب علم کا نام">' +
+    '<label class="fld">ہفتہ وار فیس</label><input type="number" id="edW" value="' + weekFee(s) + '">' +
+    '<label class="fld">والد کا واٹس ایپ نمبر</label><input type="tel" id="edPhone" value="' + esc(s.phone || "") + '" placeholder="91XXXXXXXXXX" dir="ltr" style="text-align:left">' +
+    '<div class="inline" style="margin-top:14px">' +
+      '<button class="btn" data-act="stu-save2" data-id="' + id + '">محفوظ کریں</button>' +
+      '<button class="btn ghost" data-act="modal-close">بند</button>' +
+    '</div>' +
+    '<div class="inline" style="margin-top:10px">' +
+      '<button class="btn small ghost" data-act="stu-up" data-id="' + id + '">▲ اوپر</button>' +
+      '<button class="btn small ghost" data-act="stu-down" data-id="' + id + '">▼ نیچے</button>' +
+      '<button class="btn small danger" data-act="stu-del" data-id="' + id + '">حذف</button>' +
+    '</div>');
+}
+
+/* ---------- ماہانہ رپورٹ ---------- */
+function reportPeriod() {
+  const now = new Date();
+  const base = (now.getDate() <= 5) ? new Date(now.getFullYear(), now.getMonth() - 1, 1) : now;
+  const y = ui.repYear || base.getFullYear();
+  const m = ui.repMonth || (base.getMonth() + 1);
+  return { y: y, m: m, period: y + "-" + pad(m) };
+}
+function monthStats(sid, y, m) {
+  const weeks = saturdaysInMonth(y, m);
+  let present = 0, absent = 0, paidW = 0, unpaidW = 0, dueSum = 0;
+  weeks.forEach(function (k) {
+    let taken = 0, pres = 0;
+    for (let i = 0; i < 7; i++) {
+      const ds = addDays(k, i);
+      const r = db.attendance[ds];
+      if (r && r.taken) { taken++; if (!r.absent[sid]) pres++; }
+    }
+    if (taken) { if (pres === taken) present++; else absent++; }
+    const st = weekStatus(sid, k);
+    if (st.state === "paid") paidW++; else { unpaidW++; dueSum += st.due; }
+  });
+  const key = y + "-" + pad(m);
+  const entries = db.sabaq.filter(e => e.sid === sid && e.date.slice(0, 7) === key).sort((a, b) => (a.date < b.date ? -1 : 1));
+  return { weeks: weeks.length, present: present, absent: absent, paidW: paidW, unpaidW: unpaidW, dueSum: dueSum, entries: entries };
+}
+function waNumber(p) {
+  let d = String(p || "").replace(/\D/g, "");
+  if (!d) return "";
+  if (d.length === 10) d = "91" + d;
+  else if (d.length === 11 && d.charAt(0) === "0") d = "91" + d.slice(1);
+  else if (d.length > 12) d = d.slice(-12);
+  return d;
+}
+function reportText(sid, y, m) {
+  const s = byId(sid); if (!s) return "";
+  const st = monthStats(sid, y, m);
+  const lines = [];
+  lines.push("مدرسہ رپورٹ — " + MONTHS[m - 1] + " " + y);
+  lines.push("طالب علم: " + (s.name || ""));
+  lines.push("حاضری: " + st.present + " ہفتے حاضر، " + st.absent + " ہفتے غیر حاضر");
+  lines.push("فیس: " + st.weeks + " ہفتے — " + st.paidW + " ادا، " + st.unpaidW + " باقی" + (st.dueSum ? " (" + rs(st.dueSum) + ")" : ""));
+  if (st.entries.length) {
+    lines.push("سبق:");
+    const shown = st.entries.slice(-4);
+    shown.forEach(function (e) {
+      const d = parseDate(e.date);
+      lines.push("• " + (TYPE_LABEL[e.type] || "") + " (" + d.getDate() + " " + MONTHS[d.getMonth()] + "): " + e.matn);
+    });
+    if (st.entries.length > shown.length) lines.push("(اس مہینے کل " + st.entries.length + " اندراج)");
+  } else {
+    lines.push("سبق: اس مہینے کوئی اندراج نہیں");
+  }
+  return lines.join("\n");
+}
+function repModal(sid) {
+  const r = reportPeriod();
+  const s = byId(sid); if (!s) return;
+  const text = reportText(sid, r.y, r.m);
+  const num = waNumber(s.phone);
+  openModal('<h2>' + esc(s.name) + '</h2>' +
+    '<div class="sub">' + MONTHS[r.m - 1] + ' ' + r.y + '</div>' +
+    '<textarea id="repText" style="min-height:180px;direction:rtl;text-align:right;font-size:16px;margin-top:8px">' + esc(text) + '</textarea>' +
+    '<div class="inline" style="margin-top:12px">' +
+      (num ? '<button class="btn" data-act="wa-send" data-sid="' + sid + '">واٹس ایپ پر بھیجیں</button>'
+           : '<button class="btn" data-act="stu-edit" data-id="' + sid + '">نمبر درج کریں</button>') +
+      '<button class="btn ghost" data-act="copy-report">کاپی کریں</button>' +
+      '<button class="btn ghost" data-act="modal-close">بند</button>' +
+    '</div>');
+}
+function viewReport() {
+  const r = reportPeriod();
+  const list = students();
+  let rows = "", missing = 0;
+  for (const s of list) {
+    const st = monthStats(s.id, r.y, r.m);
+    const num = waNumber(s.phone);
+    if (!num) missing++;
+    rows += '<div class="item">' +
+      '<div class="grow"><div class="nm">' + s.roll + '. ' + esc(s.name) + '</div>' +
+      '<div class="meta">حاضر ' + st.present + ' ہفتے — غیر حاضر ' + st.absent + ' — فیس ' + st.paidW + '/' + st.weeks +
+        (num ? '' : ' — <span style="color:#8a5a00">نمبر نہیں</span>') + '</div></div>' +
+      '<button class="btn small ghost" data-act="rep-open" data-sid="' + s.id + '">دیکھیں</button>' +
+      (num ? '<button class="btn small" data-act="wa-send" data-sid="' + s.id + '">بھیجیں</button>' : '') +
+      '</div>';
+  }
+  return '' +
+  '<div class="card">' +
+    '<div class="sect-title"><h2>ماہانہ رپورٹ</h2>' +
+      '<div class="inline" style="max-width:260px"><select data-act="rep-month">' + monthOptions(r.m) + '</select><select data-act="rep-year">' + yearOptions(r.y) + '</select></div>' +
+    '</div>' +
+    '<p class="hint">ہر طالب علم کی حاضری، فیس اور سبق کی رپورٹ۔ "بھیجیں" دبانے پر واٹس ایپ کھلے گا، نمبر اور پیغام پہلے سے بھرا ہوگا — صرف بھیجنے کا بٹن دبائیں۔</p>' +
+    (missing ? '<p class="hint" style="color:#8a5a00">' + missing + ' طلبہ کا نمبر ابھی درج نہیں — ترتیبات میں طالب علم پر ٹیپ کر کے نمبر لکھیں۔</p>' : '') +
+    '<div class="list">' + rows + '</div>' +
+  '</div>';
+}
+
+/* ---------- CSV ---------- */
+function csvText() {
+  const now = new Date();
+  const key = saturdayOf(todayStr());
+  const y = now.getFullYear();
+  const lines = [];
+  lines.push(["رول", "نام", "ہفتہ وار فیس", "اس ہفتے ادا", "سال کے ادا ہفتے", "سال کے باقی", "والد کا نمبر"].join(","));
+  const q = v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
+  for (const s of students()) {
+    const d = studentYearDues(s.id, y);
+    let paidWeeks = 0;
+    weeksThisYear(y).forEach(k => { if (weekStatus(s.id, k).state === "paid") paidWeeks++; });
+    lines.push([s.roll, q(s.name), weekFee(s), weekPaid(s.id, key), paidWeeks, d.due, q(s.phone || "")].join(","));
+  }
+  return "\ufeff" + lines.join("\r\n");
+}
+
+/* ---------- سننے والے ---------- */
+document.addEventListener("click", function (e) {
+  const el = e.target.closest("[data-act]");
+  if (!el) return;
+  const act = el.dataset.act;
+  if (["wf-toggle", "wf-edit", "wf-save", "wf-remove", "wf-prev", "wf-next", "wf-today", "stu-save2", "bulk2-apply"].indexOf(act) < 0) return;
+  switch (act) {
+    case "wf-toggle": {
+      const sid = el.dataset.sid, key = el.dataset.key;
+      const st = weekStatus(sid, key);
+      if (st.state === "paid") {
+        db.fees = db.fees.filter(f => !(f.sid === sid && f.period === key && (f.kind || "weekly") === "weekly"));
+        save(); toast("ادائیگی ہٹا دی");
+      } else {
+        db.fees.push({ id: uid(), sid: sid, period: key, kind: "weekly", amount: weekFee(byId(sid)), date: todayStr(), note: "" });
+        save(); toast(nameOf(sid) + " — فیس ادا محفوظ");
+      }
+      render(); break;
+    }
+    case "wf-edit": {
+      const sid = el.dataset.sid, key = el.dataset.key;
+      const s = byId(sid); if (!s) return;
+      const paid = weekPaid(sid, key);
+      openModal('<h2>' + esc(s.name) + '</h2>' +
+        '<p class="hint">ہفتہ ' + shortDate(key) + ' کی فیس — ہفتہ وار ' + rupees(weekFee(s)) + (paid ? ' — اب تک ادا ' + rupees(paid) : '') + '</p>' +
+        '<label class="fld">رقم</label><input type="number" id="wfAmt" value="' + (paid || weekFee(s)) + '">' +
+        '<label class="fld">تاریخ</label><input type="date" id="wfDate" value="' + todayStr() + '">' +
+        '<label class="fld">نوٹ (اختیاری)</label><input type="text" id="wfNote" placeholder="مثلاً: نقد">' +
+        '<div class="inline" style="margin-top:14px">' +
+          '<button class="btn" data-act="wf-save" data-sid="' + sid + '" data-key="' + key + '">محفوظ کریں</button>' +
+          (paid ? '<button class="btn danger" data-act="wf-remove" data-sid="' + sid + '" data-key="' + key + '">ادائیگی ہٹائیں</button>' : '') +
+          '<button class="btn ghost" data-act="modal-close">بند</button>' +
+        '</div>');
+      break;
+    }
+    case "wf-save": {
+      const sid = el.dataset.sid, key = el.dataset.key;
+      const amt = +(document.getElementById("wfAmt").value || 0);
+      const dt = document.getElementById("wfDate").value || todayStr();
+      const note = document.getElementById("wfNote").value || "";
+      db.fees = db.fees.filter(f => !(f.sid === sid && f.period === key && (f.kind || "weekly") === "weekly"));
+      if (amt > 0) db.fees.push({ id: uid(), sid: sid, period: key, kind: "weekly", amount: amt, date: dt, note: note });
+      save(); closeModal(); render(); toast("محفوظ ہو گیا");
+      break;
+    }
+    case "wf-remove": {
+      const sid = el.dataset.sid, key = el.dataset.key;
+      db.fees = db.fees.filter(f => !(f.sid === sid && f.period === key && (f.kind || "weekly") === "weekly"));
+      save(); closeModal(); render(); toast("ادائیگی ہٹا دی");
+      break;
+    }
+    case "wf-prev": {
+      const base = (ui.screen === "settings") ? (ui.histWeek || saturdayOf(todayStr())) : feeWeekKey();
+      const nk = addDays(base, -7);
+      if (ui.screen === "settings") ui.histWeek = nk; else ui.feeWeek = nk;
+      render(); break;
+    }
+    case "wf-next": {
+      const base = (ui.screen === "settings") ? (ui.histWeek || saturdayOf(todayStr())) : feeWeekKey();
+      const nk = addDays(base, 7);
+      if (ui.screen === "settings") ui.histWeek = nk; else ui.feeWeek = nk;
+      render(); break;
+    }
+    case "wf-today": {
+      if (ui.screen === "settings") ui.histWeek = saturdayOf(todayStr()); else ui.feeWeek = saturdayOf(todayStr());
+      render(); break;
+    }
+    case "stu-save2": {
+      const s = byId(el.dataset.id);
+      if (s) {
+        s.name = (document.getElementById("edName").value || "").trim();
+        s.w = +(document.getElementById("edW").value || 0);
+        s.phone = (document.getElementById("edPhone").value || "").trim();
+        save();
+      }
+      closeModal(); render(); toast("محفوظ ہو گیا"); break;
+    }
+    case "bulk2-apply": {
+      const w = +(document.getElementById("bulkW").value || 0);
+      db.settings.w = w;
+      db.students.forEach(s => { s.w = w; });
+      save(); render(); toast("سب کی ہفتہ وار فیس " + rs(w) + " کر دی");
+      break;
+    }
+  }
+});
+
+/* ---------- پرانا ڈیٹا ہفتہ وار میں لائیں ---------- */
+(function () {
+  if (!db.settings.w) db.settings.w = 30;
+  db.students.forEach(function (s) { if (!(+s.w > 0)) s.w = 30; });
+  save();
+  render();
+})();
+
+/* quran.js */
+'use strict';
+/* قرآن — پارہ (مشاری راشد العفاسی) اور سورۃ (محمد طٰہٰ الجنید) */
+
+const AUDIO_BASE = 'https://everyayah.com/data/Alafasy_128kbps/';
+const qp = { juz: 0, list: [], i: 0, repeat: false, playing: false, dl: false, curUrl: null };
+const qState = { tab: 'para', juz: 0, yt: 0 };
+
+function pad3(n) { n = String(n); while (n.length < 3) n = '0' + n; return n; }
+function surahByNo(n) { return QURAN.surahs[n - 1]; }
+function juzInfo(n) { return QURAN.juz[n - 1]; }
+function juzAyahList(n) {
+  const j = juzInfo(n), out = [];
+  for (let s = j.s; s <= j.es; s++) {
+    const lo = (s === j.s) ? j.a : 1;
+    const hi = (s === j.es) ? j.ea : surahByNo(s).ayahs;
+    for (let a = lo; a <= hi; a++) {
+      out.push({ s: s, a: a, url: AUDIO_BASE + pad3(s) + pad3(a) + '.mp3' });
+    }
+  }
+  return out;
+}
+
+/* ---------- IndexedDB آڈیو ---------- */
+function qdb() {
+  return new Promise(function (res, rej) {
+    const r = indexedDB.open('madrasa_audio', 1);
+    r.onupgradeneeded = function () { r.result.createObjectStore('ayah'); };
+    r.onsuccess = function () { res(r.result); };
+    r.onerror = function () { rej(r.error); };
+  });
+}
+function idbGet(key) {
+  return qdb().then(function (d) {
+    return new Promise(function (res) {
+      const tx = d.transaction('ayah', 'readonly').objectStore('ayah').get(key);
+      tx.onsuccess = function () { res(tx.result || null); };
+      tx.onerror = function () { res(null); };
+    });
+  }).catch(function () { return null; });
+}
+function idbPut(key, blob) {
+  return qdb().then(function (d) {
+    return new Promise(function (res, rej) {
+      const tx = d.transaction('ayah', 'readwrite');
+      tx.objectStore('ayah').put(blob, key);
+      tx.oncomplete = function () { res(true); };
+      tx.onerror = function () { rej(tx.error); };
+    });
+  });
+}
+function idbCount() {
+  return qdb().then(function (d) {
+    return new Promise(function (res) {
+      const rq = d.transaction('ayah', 'readonly').objectStore('ayah').count();
+      rq.onsuccess = function () { res(rq.result); };
+      rq.onerror = function () { res(0); };
+    });
+  }).catch(function () { return 0; });
+}
+
+/* ---------- player ---------- */
+function qAudio() { return document.getElementById('qp'); }
+function qUpdateNow() {
+  const el = document.getElementById('qpNow');
+  if (!el || !qp.list.length) return;
+  const it = qp.list[qp.i];
+  const s = surahByNo(it.s);
+  el.textContent = 'آیت ' + it.a + ' — ' + (s ? s.ar : '') + '  (' + (qp.i + 1) + ' / ' + qp.list.length + ')';
+  const btn = document.getElementById('qpBtn');
+  if (btn) btn.textContent = qp.playing ? '⏸ روکیں' : '▶ چلائیں';
+  const rep = document.getElementById('qpRep');
+  if (rep) rep.className = 'btn ghost' + (qp.repeat ? ' soft' : '');
+  document.querySelectorAll('[data-act="q-jump"]').forEach(function (b) {
+    b.classList.toggle('on', +b.dataset.i === qp.i);
+  });
+}
+function qLoadJuz(n, autoplay) {
+  qp.juz = n;
+  qp.list = juzAyahList(n);
+  qp.i = 0;
+  if (autoplay) qPlay(0); else qUpdateNow();
+}
+function qPlay(i) {
+  const a = qAudio();
+  if (!a || !qp.list.length) return;
+  if (typeof i === 'number') qp.i = i;
+  const it = qp.list[qp.i];
+  qp.playing = true;
+  qUpdateNow();
+  idbGet(it.s + '/' + it.a).then(function (blob) {
+    if (qp.curUrl) { try { URL.revokeObjectURL(qp.curUrl); } catch (e) { } qp.curUrl = null; }
+    if (blob) { qp.curUrl = URL.createObjectURL(blob); a.src = qp.curUrl; }
+    else a.src = it.url;
+    const p = a.play();
+    if (p && p.catch) p.catch(function () { qp.playing = false; qUpdateNow(); toast('آواز نہ چلی — انٹرنیٹ دیکھیں'); });
+  });
+}
+function qStop() {
+  const a = qAudio();
+  if (a) { a.pause(); }
+  qp.playing = false;
+  qUpdateNow();
+}
+function qNext() {
+  if (qp.i + 1 < qp.list.length) qPlay(qp.i + 1);
+  else toast('پارہ ختم ہو گیا');
+}
+function qPrev() {
+  if (qp.i > 0) qPlay(qp.i - 1);
+}
+function qDlProgress(done, total, bytes) {
+  const el = document.getElementById('qpDl');
+  if (!el) return;
+  const mb = bytes ? (bytes / 1048576).toFixed(1) + ' MB — ' : '';
+  el.textContent = 'ڈاؤن لوڈ: ' + done + ' / ' + total + '  ' + mb;
+}
+function qDownloadJuz(n) {
+  if (qp.dl) { toast('ڈاؤن لوڈ پہلے سے چل رہا ہے'); return; }
+  const list = juzAyahList(n);
+  qp.dl = true;
+  let done = 0, bytes = 0;
+  const step = function (k) {
+    if (k >= list.length) {
+      qp.dl = false;
+      toast('پارہ ' + n + ' محفوظ ہو گیا — ' + (bytes / 1048576).toFixed(1) + ' MB');
+      render();
+      return;
+    }
+    const it = list[k];
+    const key = it.s + '/' + it.a;
+    idbGet(key).then(function (have) {
+      if (have) { done++; bytes += (have.size || 0); qDlProgress(done, list.length, bytes); step(k + 1); return; }
+      fetch(it.url).then(function (r) {
+        if (!r.ok) throw new Error('http');
+        return r.blob();
+      }).then(function (b) {
+        return idbPut(key, b).then(function () {
+          done++; bytes += b.size; qDlProgress(done, list.length, bytes); step(k + 1);
+        });
+      }).catch(function () {
+        qp.dl = false;
+        toast('ڈاؤن لوڈ رک گیا — انٹرنیٹ دیکھیں (' + done + '/' + list.length + ')');
+        render();
+      });
+    });
+  };
+  step(0);
+}
+
+/* ---------- views ---------- */
+function viewQuran() {
+  const tab = qState.tab;
+  return '<div class="seg" style="margin-bottom:12px">' +
+    '<button data-act="q-tab" data-t="para" class="' + (tab === 'para' ? 'on' : '') + '">پارہ</button>' +
+    '<button data-act="q-tab" data-t="surah" class="' + (tab === 'surah' ? 'on' : '') + '">سورۃ</button>' +
+  '</div>' +
+  (tab === 'para' ? quranPara() : quranSurah());
+}
+
+function quranPara() {
+  if (!qState.juz) {
+    let g = '';
+    for (let i = 1; i <= 30; i++) {
+      const j = juzInfo(i);
+      g += '<button class="chip" data-act="q-open" data-juz="' + i + '" style="flex-direction:column;align-items:flex-start;justify-content:center;gap:0">' +
+        '<span style="font-size:19px">پارہ ' + i + '</span>' +
+        '<span class="meta" style="font-size:13px">' + surahByNo(j.s).ar + ' — ' + j.a + '</span></button>';
+    }
+    return '<div class="card"><h2>پارہ</h2>' +
+      '<p class="hint">قاری: مشاری راشد العفاسی۔ پارہ کھولیں تو آیت بہ آیت چلے گا۔</p>' +
+      '<div class="grid">' + g + '</div></div>';
+  }
+  const j = juzInfo(qState.juz);
+  const list = jp_list(qState.juz);
+  const cached = qState.cached || 0;
+  let chips = '';
+  list.forEach(function (it, i) {
+    chips += '<button class="pill" data-act="q-jump" data-i="' + i + '" style="min-width:52px;text-align:center">' + it.a + '</button>';
+  });
+  const est = (list.length * 0.12).toFixed(0);
+  return '' +
+  '<div class="card">' +
+    '<div class="row between"><h2>پارہ ' + qState.juz + '</h2><button class="btn small ghost" data-act="q-back">تبدیل کریں</button></div>' +
+    '<div class="sub">' + surahByNo(j.s).ar + ' ' + j.a + ' — ' + surahByNo(j.es).ar + ' ' + j.ea + '</div>' +
+    '<div class="sub" id="qpNow" style="margin:6px 0 8px">آیت ' + list[0].a + ' — ' + surahByNo(list[0].s).ar + '  (1 / ' + list.length + ')</div>' +
+    '<div class="inline">' +
+      '<button class="btn ghost" data-act="q-prev">⏮ پچھلی</button>' +
+      '<button class="btn" data-act="q-play" id="qpBtn">▶ چلائیں</button>' +
+      '<button class="btn ghost" data-act="q-next">اگلی ⏭</button>' +
+    '</div>' +
+    '<div class="inline" style="margin-top:8px">' +
+      '<button class="btn ghost" data-act="q-repeat" id="qpRep">↻ اسی آیت کو دہرائیں</button>' +
+      '<button class="btn ghost" data-act="q-dl" data-juz="' + qState.juz + '">⤓ آڈیو ڈاؤن لوڈ</button>' +
+    '</div>' +
+    '<div class="sub" id="qpDl" style="margin-top:8px">' + (cached ? 'محفوظ: ' + cached + ' / ' + list.length : 'ڈاؤن لوڈ نہیں ہوا — تقریباً ' + est + ' MB') + '</div>' +
+    '<p class="hint">بغیر ڈاؤن لوڈ کے بھی چلے گا، مگر انٹرنیٹ لگے گا۔</p>' +
+    '<div class="divider"></div>' +
+    '<div style="display:flex;flex-wrap:wrap;gap:6px;max-height:190px;overflow:auto">' + chips + '</div>' +
+  '</div>';
+}
+function jp_list(n) { return qp.juz === n && qp.list.length ? qp.list : juzAyahList(n); }
+
+function quranSurah() {
+  const items = QURAN.yt;
+  const cur = qState.yt ? items.filter(function (x) { return x.n === qState.yt; })[0] : null;
+  const tag = function (k) {
+    if (k === 'full') return '<span class="tag" style="background:#e6f2ea;border-color:#9dc4ab;color:#0b4a33">مکمل</span>';
+    if (k === 'likely_full') return '<span class="tag" style="background:#e6f2ea;border-color:#9dc4ab;color:#0b4a33">تقریباً مکمل</span>';
+    if (k === 'partial') return '<span class="tag" style="background:#fdf1d8;border-color:#e2c68a;color:#8a5a00">کلپ</span>';
+    if (k === 'shorts') return '<span class="tag" style="background:#e8f0fb;border-color:#b6c9e6;color:#1f4a86">شارٹس</span>';
+    return '<span class="tag">نامعلوم</span>';
+  };
+  let rows = '';
+  items.forEach(function (x) {
+    const s = surahByNo(x.n);
+    rows += '<div class="item" data-act="q-yt" data-n="' + x.n + '" style="cursor:pointer">' +
+      '<div class="grow"><div class="nm">' + x.n + '. ' + (s ? s.ar : '') + '</div>' +
+      '<div class="meta">' + (x.dur || '') + '</div></div>' + tag(x.k) + '</div>';
+  });
+  let player = '';
+  if (cur) {
+    const s = surahByNo(cur.n);
+    player = '<div class="card">' +
+      '<div class="row between"><h2>' + (s ? s.ar : '') + '</h2><button class="btn small ghost" data-act="q-yt-close">بند</button></div>' +
+      '<div class="sub">قاری: محمد طٰہٰ الجنید — ' + (cur.dur || '') + '</div>' +
+      '<div style="position:relative;padding-top:56.25%;background:#000;border-radius:12px;overflow:hidden;margin-top:10px">' +
+        '<iframe src="https://www.youtube-nocookie.com/embed/' + cur.id + '?rel=0&playsinline=1" ' +
+        'style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen onload="window.__ytLoaded=true"></iframe>' +
+      '</div>' +
+      '<div class="inline" style="margin-top:10px">' +
+        '<a class="btn ghost" href="https://www.youtube.com/watch?v=' + cur.id + '" target="_blank" rel="noopener" style="text-decoration:none">یوٹیوب پر کھولیں</a>' +
+      '</div>' +
+      '<p class="hint">اگر ویڈیو نہ چلے تو اوپر والا بٹن دبائیں — کچھ ویڈیوز صرف یوٹیوب پر چلتی ہیں۔</p>' +
+    '</div>';
+  }
+  return player + '<div class="card"><h2>سورۃ</h2>' +
+    '<p class="hint">قاری: محمد طٰہٰ الجنید (سرکاری چینل)۔ نشان دیکھیں: مکمل، کلپ یا شارٹس۔</p>' +
+    '<div class="list">' + rows + '</div></div>';
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', function (e) {
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  const act = el.dataset.act;
+  if (act.indexOf('q-') !== 0) return;
+  switch (act) {
+    case 'q-tab': qState.tab = el.dataset.t; render(); break;
+    case 'q-open':
+      qState.juz = +el.dataset.juz;
+      qp.juz = 0; qp.list = [];
+      idbCount().then(function () { render(); });
+      render();
+      break;
+    case 'q-back': qStop(); qState.juz = 0; render(); break;
+    case 'q-play':
+      if (qp.playing) qStop();
+      else if (!qp.list.length || qp.juz !== qState.juz) qLoadJuz(qState.juz, true);
+      else qPlay(qp.i);
+      break;
+    case 'q-prev':
+      if (!qp.list.length || qp.juz !== qState.juz) { qp.juz = qState.juz; qp.list = juzAyahList(qState.juz); }
+      qPrev(); break;
+    case 'q-next':
+      if (!qp.list.length || qp.juz !== qState.juz) { qp.juz = qState.juz; qp.list = juzAyahList(qState.juz); }
+      qNext(); break;
+    case 'q-jump':
+      if (!qp.list.length || qp.juz !== qState.juz) { qp.juz = qState.juz; qp.list = juzAyahList(qState.juz); }
+      qPlay(+el.dataset.i); break;
+    case 'q-repeat':
+      qp.repeat = !qp.repeat;
+      qUpdateNow();
+      toast(qp.repeat ? 'اسی آیت کو دہرائے گا' : 'دہرانا بند');
+      break;
+    case 'q-dl': qDownloadJuz(+el.dataset.juz); break;
+    case 'q-yt': qState.yt = +el.dataset.n; render(); break;
+    case 'q-yt-close': qState.yt = 0; render(); break;
+  }
+});
+
+document.addEventListener('DOMContentLoaded', function () {
+  const a = qAudio();
+  if (!a) return;
+  a.addEventListener('ended', function () {
+    if (qp.repeat) { a.currentTime = 0; a.play(); return; }
+    if (qp.i + 1 < qp.list.length) qPlay(qp.i + 1);
+    else { qp.playing = false; qUpdateNow(); }
+  });
+});
 
 </script>
 </body>
