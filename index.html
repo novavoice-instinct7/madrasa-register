@@ -1781,9 +1781,9 @@ function qUpdateNow() {
   const s = surahByNo(it.s);
   el.textContent = 'آیت ' + it.a + ' — ' + (s ? s.ar : '') + '  (' + (qp.i + 1) + ' / ' + qp.list.length + ')';
   const btn = document.getElementById('qpBtn');
-  if (btn) btn.textContent = qp.playing ? '⏸ روکیں' : '▶ چلائیں';
+  if (btn) btn.textContent = qp.playing ? 'روکیں' : 'چلائیں';
   const rep = document.getElementById('qpRep');
-  if (rep) rep.className = 'btn ghost' + (qp.repeat ? ' soft' : '');
+  if (rep) { rep.className = 'btn ghost' + (qp.repeat ? ' soft' : ''); rep.textContent = qp.repeat ? 'دہرانا بند کریں' : 'اسی آیت کو دہرائیں'; }
   document.querySelectorAll('[data-act="q-jump"]').forEach(function (b) {
     b.classList.toggle('on', +b.dataset.i === qp.i);
   });
@@ -1898,13 +1898,13 @@ function quranPara() {
     '<div class="sub">' + surahByNo(j.s).ar + ' ' + j.a + ' — ' + surahByNo(j.es).ar + ' ' + j.ea + '</div>' +
     '<div class="sub" id="qpNow" style="margin:6px 0 8px">آیت ' + list[0].a + ' — ' + surahByNo(list[0].s).ar + '  (1 / ' + list.length + ')</div>' +
     '<div class="inline">' +
-      '<button class="btn ghost" data-act="q-prev">⏮ پچھلی</button>' +
-      '<button class="btn" data-act="q-play" id="qpBtn">▶ چلائیں</button>' +
-      '<button class="btn ghost" data-act="q-next">اگلی ⏭</button>' +
+      '<button class="btn ghost" data-act="q-prev">پچھلی آیت</button>' +
+      '<button class="btn" data-act="q-play" id="qpBtn">چلائیں</button>' +
+      '<button class="btn ghost" data-act="q-next">اگلی آیت</button>' +
     '</div>' +
     '<div class="inline" style="margin-top:8px">' +
-      '<button class="btn ghost" data-act="q-repeat" id="qpRep">↻ اسی آیت کو دہرائیں</button>' +
-      '<button class="btn ghost" data-act="q-dl" data-juz="' + qState.juz + '">⤓ آڈیو ڈاؤن لوڈ</button>' +
+      '<button class="btn ghost" data-act="q-repeat" id="qpRep">اسی آیت کو دہرائیں</button>' +
+      '<button class="btn ghost" data-act="q-dl" data-juz="' + qState.juz + '">آڈیو ڈاؤن لوڈ</button>' +
     '</div>' +
     '<div class="sub" id="qpDl" style="margin-top:8px">' + (cached ? 'محفوظ: ' + cached + ' / ' + list.length : 'ڈاؤن لوڈ نہیں ہوا — تقریباً ' + est + ' MB') + '</div>' +
     '<p class="hint">بغیر ڈاؤن لوڈ کے بھی چلے گا، مگر انٹرنیٹ لگے گا۔</p>' +
