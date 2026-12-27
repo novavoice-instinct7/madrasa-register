@@ -283,13 +283,14 @@ function load() {
     if (!raw) return null;
     const d = JSON.parse(raw);
     if (!d || !Array.isArray(d.students)) return null;
+    d.students.forEach(s => { if (typeof s.phone !== "string") s.phone = ""; });
     return d;
   } catch (e) { return null; }
 }
 
 function seed() {
   const t = todayStr();
-  const students = NAMES.map((n, i) => ({ id: "s" + (i + 1), roll: i + 1, name: n, m: 300, y: 1200 }));
+  const students = NAMES.map((n, i) => ({ id: "s" + (i + 1), roll: i + 1, name: n, m: 300, y: 1200, phone: "" }));
   return {
     v: 1,
     settings: { name: "مدرسہ", m: 300, y: 1200 },
@@ -363,11 +364,12 @@ function render() {
   const el = document.getElementById("today");
   el.textContent = urDate(todayStr());
   document.getElementById("brand").textContent = db.settings.name || "مدرسہ رجسٹر";
-  document.querySelectorAll(".tab").forEach(b => b.classList.toggle("on", b.dataset.tab === ui.screen || (ui.screen === "statement" && b.dataset.tab === "fees")));
+  document.querySelectorAll(".tab").forEach(b => b.classList.toggle("on", b.dataset.tab === ui.screen || (ui.screen === "statement" && b.dataset.tab === "fees") || (ui.screen === "report" && b.dataset.tab === "attendance")));
   if (ui.screen === "home") v.innerHTML = viewHome();
   else if (ui.screen === "attendance") v.innerHTML = viewAttendance();
   else if (ui.screen === "sabaq") v.innerHTML = viewSabaq();
   else if (ui.screen === "fees") v.innerHTML = viewFees();
+  else if (ui.screen === "report") v.innerHTML = viewReport();
   else if (ui.screen === "statement") v.innerHTML = viewStatement();
   else v.innerHTML = viewSettings();
   window.scrollTo(0, 0);
@@ -412,7 +414,10 @@ function viewHome() {
       '<div class="box"><div class="k">غیر حاضر</div><div class="v" id="attAbsent">' + st.absent + '</div></div>' +
       '<div class="box"><div class="k">کل طلبہ</div><div class="v">' + st.total + '</div></div>' +
     '</div>' +
-    '<div style="margin-top:10px"><button class="btn ghost wide" data-act="go" data-screen="attendance">مہینے کی حاضری رپورٹ</button></div>' +
+    '<div class="inline" style="margin-top:10px">' +
+      '<button class="btn ghost" data-act="go" data-screen="attendance">مہینے کی حاضری</button>' +
+      '<button class="btn ghost" data-act="go-report">ماہانہ رپورٹ</button>' +
+    '</div>' +
   '</div>' +
   '<div class="card">' +
     '<div class="row between"><h2>اس ماہ کی فیس — ' + MONTHS[new Date().getMonth()] + '</h2><span class="pill ' + (unpaid.length ? "warn" : "ok") + '">' + (unpaid.length ? unpaid.length + " باقی" : "سب ادا") + '</span></div>' +
@@ -663,7 +668,8 @@ function viewSettings() {
     rows += '<div class="item" data-act="stu-edit" data-id="' + s.id + '" style="cursor:pointer">' +
       '<span class="roll num" style="min-width:26px;color:#5b5145">' + s.roll + '</span>' +
       '<div class="grow"><div class="nm"' + (empty ? ' style="color:#8a5a00"' : '') + '>' + (empty ? '— نام لکھیں' : esc(s.name)) + '</div>' +
-      '<div class="meta">ماہانہ ' + rupees(s.m) + ' — سالانہ ' + rupees(s.y) + '</div></div>' +
+      '<div class="meta">ماہانہ ' + rupees(s.m) + ' — سالانہ ' + rupees(s.y) +
+        (s.phone ? ' — <span dir="ltr">' + esc(s.phone) + '</span>' : ' — <span style="color:#8a5a00">نمبر نہیں</span>') + '</div></div>' +
       '<span class="tag">ترمیم</span></div>';
   }
   const h = ui.histMonth || new Date().getMonth() + 1;
@@ -792,6 +798,7 @@ function stuModal(id) {
     '<label class="fld">نام</label><input type="text" id="edName" value="' + esc(s.name) + '" placeholder="طالب علم کا نام">' +
     '<label class="fld">ماہانہ فیس</label><input type="number" id="edM" value="' + (+s.m || 0) + '">' +
     '<label class="fld">سالانہ فیس</label><input type="number" id="edY" value="' + (+s.y || 0) + '">' +
+    '<label class="fld">والد کا واٹس ایپ نمبر</label><input type="tel" id="edPhone" value="' + esc(s.phone || "") + '" placeholder="91XXXXXXXXXX" dir="ltr" style="text-align:left">' +
     '<div class="inline" style="margin-top:14px">' +
       '<button class="btn" data-act="stu-save" data-id="' + id + '">محفوظ کریں</button>' +
       '<button class="btn ghost" data-act="modal-close">بند</button>' +
@@ -801,6 +808,95 @@ function stuModal(id) {
       '<button class="btn small ghost" data-act="stu-down" data-id="' + id + '">▼ نیچے</button>' +
       '<button class="btn small danger" data-act="stu-del" data-id="' + id + '">حذف</button>' +
     '</div>');
+}
+
+
+/* ---------- ماہانہ رپورٹ ---------- */
+function reportPeriod() {
+  const now = new Date();
+  const base = (now.getDate() <= 5) ? new Date(now.getFullYear(), now.getMonth() - 1, 1) : now;
+  const y = ui.repYear || base.getFullYear();
+  const m = ui.repMonth || (base.getMonth() + 1);
+  return { y: y, m: m, period: y + "-" + pad(m) };
+}
+function monthStats(sid, y, m) {
+  const days = new Date(y, m, 0).getDate();
+  let taken = 0, present = 0;
+  for (let d = 1; d <= days; d++) {
+    const ds = y + "-" + pad(m) + "-" + pad(d);
+    const r = db.attendance[ds];
+    if (r && r.taken) { taken++; if (!r.absent[sid]) present++; }
+  }
+  const key = y + "-" + pad(m);
+  const entries = db.sabaq.filter(e => e.sid === sid && e.date.slice(0, 7) === key)
+    .sort((a, b) => (a.date < b.date ? -1 : 1));
+  return { taken: taken, present: present, absent: taken - present, entries: entries };
+}
+function waNumber(p) {
+  let d = String(p || "").replace(/\D/g, "");
+  if (!d) return "";
+  if (d.length === 10) d = "91" + d;
+  else if (d.length === 11 && d.charAt(0) === "0") d = "91" + d.slice(1);
+  else if (d.length > 12) d = d.slice(-12);
+  return d;
+}
+function reportText(sid, y, m) {
+  const s = byId(sid); if (!s) return "";
+  const st = monthStats(sid, y, m);
+  const lines = [];
+  lines.push("مدرسہ رپورٹ — " + MONTHS[m - 1] + " " + y);
+  lines.push("طالب علم: " + (s.name || ""));
+  lines.push("حاضری: " + st.present + " دن حاضر، " + st.absent + " دن غیر حاضر");
+  if (st.entries.length) {
+    const shown = st.entries.slice(-4);
+    lines.push("سبق:");
+    shown.forEach(e => lines.push("• " + (TYPE_LABEL[e.type] || "") + " (" + parseDate(e.date).getDate() + " " + MONTHS[parseDate(e.date).getMonth()] + "): " + e.matn));
+    if (st.entries.length > shown.length) lines.push("(اس مہینے کل " + st.entries.length + " اندراج)");
+  } else {
+    lines.push("سبق: اس مہینے کوئی اندراج نہیں");
+  }
+  return lines.join("\n");
+}
+function repModal(sid) {
+  const r = reportPeriod();
+  const s = byId(sid); if (!s) return;
+  const text = reportText(sid, r.y, r.m);
+  const num = waNumber(s.phone);
+  openModal('<h2>' + esc(s.name) + '</h2>' +
+    '<div class="sub">' + MONTHS[r.m - 1] + ' ' + r.y + '</div>' +
+    '<textarea id="repText" style="min-height:170px;direction:rtl;text-align:right;font-size:16px;margin-top:8px">' + esc(text) + '</textarea>' +
+    '<div class="inline" style="margin-top:12px">' +
+      (num ? '<button class="btn" data-act="wa-send" data-sid="' + sid + '">واٹس ایپ پر بھیجیں</button>'
+           : '<button class="btn" data-act="stu-edit" data-id="' + sid + '">نمبر درج کریں</button>') +
+      '<button class="btn ghost" data-act="copy-report">کاپی کریں</button>' +
+      '<button class="btn ghost" data-act="modal-close">بند</button>' +
+    '</div>');
+}
+function viewReport() {
+  const r = reportPeriod();
+  const list = students();
+  let rows = "", missing = 0;
+  for (const s of list) {
+    const st = monthStats(s.id, r.y, r.m);
+    const num = waNumber(s.phone);
+    if (!num) missing++;
+    rows += '<div class="item">' +
+      '<div class="grow"><div class="nm">' + s.roll + '. ' + esc(s.name) + '</div>' +
+      '<div class="meta">حاضر ' + st.present + ' — غیر حاضر ' + st.absent + ' — سبق ' + st.entries.length +
+        (num ? '' : ' — <span style="color:#8a5a00">نمبر نہیں</span>') + '</div></div>' +
+      '<button class="btn small ghost" data-act="rep-open" data-sid="' + s.id + '">دیکھیں</button>' +
+      (num ? '<button class="btn small" data-act="wa-send" data-sid="' + s.id + '">بھیجیں</button>' : '') +
+      '</div>';
+  }
+  return '' +
+  '<div class="card">' +
+    '<div class="sect-title"><h2>ماہانہ رپورٹ</h2>' +
+      '<div class="inline" style="max-width:260px"><select data-act="rep-month">' + monthOptions(r.m) + '</select><select data-act="rep-year">' + yearOptions(r.y) + '</select></div>' +
+    '</div>' +
+    '<p class="hint">ہر طالب علم کی حاضری اور سبق کی رپورٹ۔ "بھیجیں" دبانے پر واٹس ایپ کھلے گا، نمبر اور پیغام پہلے سے بھرا ہوگا — صرف بھیجنے کا بٹن دبائیں۔</p>' +
+    (missing ? '<p class="hint" style="color:#8a5a00">' + missing + ' طلبہ کا نمبر ابھی درج نہیں — ترتیبات میں طالب علم پر ٹیپ کر کے نمبر لکھیں۔</p>' : '') +
+    '<div class="list">' + rows + '</div>' +
+  '</div>';
 }
 
 /* ---------- واقعات ---------- */
@@ -906,6 +1002,25 @@ document.addEventListener("click", function (e) {
       break;
     }
 
+    case "go-report": ui.screen = "report"; render(); break;
+    case "rep-open": repModal(el.dataset.sid); break;
+    case "wa-send": {
+      const rp = reportPeriod();
+      const st = byId(el.dataset.sid) || {};
+      const text = reportText(el.dataset.sid, rp.y, rp.m);
+      const num = waNumber(st.phone);
+      if (!num) { toast("اس طالب علم کا نمبر درج نہیں"); break; }
+      const url = "https://wa.me/" + num + "?text=" + encodeURIComponent(text);
+      if (location.hostname === "madrasa.local") location.href = url;
+      else window.open(url, "_blank");
+      break;
+    }
+    case "copy-report": {
+      const ta = document.getElementById("repText");
+      if (ta) { ta.select(); try { document.execCommand("copy"); toast("کاپی ہو گیا"); } catch (e) { toast("منتخب کر کے کاپی کریں"); } }
+      break;
+    }
+
     case "go-stmt": ui.screen = "statement"; ui.stmtYear = ui.feeYear || new Date().getFullYear(); render(); break;
     case "back-fees": ui.screen = "fees"; render(); break;
 
@@ -947,6 +1062,7 @@ document.addEventListener("click", function (e) {
         s.name = (document.getElementById("edName").value || "").trim();
         s.m = +(document.getElementById("edM").value || 0);
         s.y = +(document.getElementById("edY").value || 0);
+        s.phone = (document.getElementById("edPhone").value || "").trim();
         save();
       }
       closeModal(); render(); toast("محفوظ ہو گیا"); break;
@@ -1013,6 +1129,8 @@ document.addEventListener("change", function (e) {
     case "fee-month": ui.feeMonth = +el.value; render(); break;
     case "fee-year": ui.feeYear = +el.value; render(); break;
     case "stmt-year": ui.stmtYear = +el.value; render(); break;
+    case "rep-month": ui.repMonth = +el.value; render(); break;
+    case "rep-year": ui.repYear = +el.value; render(); break;
     case "hist-month": ui.histMonth = +el.value; render(); break;
     case "hist-year": ui.histYear = +el.value; render(); break;
     case "sabaq-student": ui.sabaqSid = el.value; render(); break;
